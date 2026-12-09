@@ -20,6 +20,11 @@ jobs:
             unzip -q "$ARCHIVE" -d source
           fi
 
+
+      - name: Fix accessibility description
+        run: |
+          sed -i '/android:description=/d' source/ElitOrderCollector_Android15/app/src/main/res/xml/accessibility_service_config.xml
+      
       - name: Find project
         run: |
           PROJECT_DIR=$(dirname "$(find . -name settings.gradle.kts -print -quit)")
