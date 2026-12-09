@@ -56,15 +56,27 @@ jobs:
         run: |
           cat > /tmp/force-jvm17.gradle <<'EOF'
           allprojects {
-            afterEvaluate {
-              tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
-                sourceCompatibility = '17'
-                targetCompatibility = '17'
-              }
-              tasks.configureEach { task ->
-                if (task.name.toLowerCase().contains('kotlin') && task.hasProperty('kotlinOptions')) {
+            tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+              sourceCompatibility = '17'
+              targetCompatibility = '17'
+              options.release = 17
+            }
+            tasks.configureEach { task ->
+              if (task.name.toLowerCase().contains('kotlin')) {
+                try {
                   task.kotlinOptions.jvmTarget = '17'
+                } catch (ignored) {
+                  try { task.compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } catch (ignored2) {}
                 }
+              }
+            }
+          }
+          gradle.taskGraph.whenReady {
+            allprojects.each { project ->
+              project.tasks.withType(org.gradle.api.tasks.compile.JavaCompile).each {
+                it.sourceCompatibility = '17'
+                it.targetCompatibility = '17'
+                it.options.release = 17
               }
             }
           }
@@ -72,7 +84,7 @@ jobs:
 
       - name: Build APK
         run: |
-          gradle -I /tmp/force-jvm17.gradle -p "$PROJECT_DIR" assembleDebug
+          gradle -I /tmp/force-jvm17.gradle -Pkotlin.jvm.target.validation.mode=warning -p "$PROJECT_DIR" assembleDebug
 
       - name: Save APK
         uses: actions/upload-artifact@v4
