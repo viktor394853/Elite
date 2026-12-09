@@ -52,9 +52,27 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Align Java and Kotlin JVM targets
+        run: |
+          cat > /tmp/force-jvm17.gradle <<'EOF'
+          allprojects {
+            afterEvaluate {
+              tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+                sourceCompatibility = '17'
+                targetCompatibility = '17'
+              }
+              tasks.configureEach { task ->
+                if (task.name.toLowerCase().contains('kotlin') && task.hasProperty('kotlinOptions')) {
+                  task.kotlinOptions.jvmTarget = '17'
+                }
+              }
+            }
+          }
+          EOF
+
       - name: Build APK
         run: |
-          gradle -p "$PROJECT_DIR" assembleDebug
+          gradle -I /tmp/force-jvm17.gradle -p "$PROJECT_DIR" assembleDebug
 
       - name: Save APK
         uses: actions/upload-artifact@v4
