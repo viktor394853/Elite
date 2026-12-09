@@ -1,5 +1,5 @@
 name: Build Android APK
-      
+
 on:
   workflow_dispatch:
   push:
@@ -15,19 +15,16 @@ jobs:
 
       - name: Unpack project archive
         run: |
-          ARCHIVE=$(find . -maxdepth 1 -name '*.zip' -print -quit)
-          if [ -n "$ARCHIVE" ]; then
-            unzip -q "$ARCHIVE" -d source
-          fi
-
+          ARCHIVE="ElitOrderCollector_Android15_0.4.4_source.zip"
+          unzip -q "$ARCHIVE" -d source
 
       - name: Fix accessibility description
         run: |
           sed -i '/android:description=/d' source/ElitOrderCollector_Android15/app/src/main/res/xml/accessibility_service_config.xml
-      
+
       - name: Find project
         run: |
-          PROJECT_DIR=$(dirname "$(find . -name settings.gradle.kts -print -quit)")
+          PROJECT_DIR=$(dirname "$(find source -name settings.gradle.kts -print -quit)")
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
       - name: Install Java
@@ -43,7 +40,6 @@ jobs:
 
       - name: Build APK
         run: |
-          sed -i '/^android {/a\    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }' "$PROJECT_DIR/app/build.gradle.kts"
           gradle -p "$PROJECT_DIR" assembleDebug
 
       - name: Save APK
