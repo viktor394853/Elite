@@ -31,7 +31,7 @@ jobs:
 
       - name: Find project
         run: |
-          SETTINGS_FILE="$(find source -name settings.gradle.kts -o -name settings.gradle | head -n 1)"
+          SETTINGS_FILE="$(find source \( -name settings.gradle.kts -o -name settings.gradle \) -print -quit)"
           if [ -z "$SETTINGS_FILE" ]; then
             echo "Gradle settings file not found in source archive."
             find source -maxdepth 4 -type f | head -n 100
@@ -55,26 +55,18 @@ jobs:
       - name: Align Java and Kotlin JVM targets
         run: |
           cat > /tmp/force-jvm17.gradle <<'EOF'
-          allprojects {
-            tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+          gradle.beforeProject { project ->
+            project.tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
               sourceCompatibility = '17'
               targetCompatibility = '17'
             }
-            tasks.configureEach { task ->
+            project.tasks.configureEach { task ->
               if (task.name.toLowerCase().contains('kotlin')) {
                 try {
                   task.kotlinOptions.jvmTarget = '17'
                 } catch (ignored) {
                   try { task.compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } catch (ignored2) {}
                 }
-              }
-            }
-          }
-          gradle.taskGraph.whenReady {
-            allprojects.each { project ->
-              project.tasks.withType(org.gradle.api.tasks.compile.JavaCompile).each {
-                it.sourceCompatibility = '17'
-                it.targetCompatibility = '17'
               }
             }
           }
