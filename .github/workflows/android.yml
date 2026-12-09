@@ -16,16 +16,30 @@ jobs:
       - name: Unpack project archive
         run: |
           ARCHIVE="ElitOrderCollector_Android15_0.4.4_source.zip"
+          test -f "$ARCHIVE"
           unzip -q "$ARCHIVE" -d source
 
       - name: Fix accessibility description
         run: |
-          sed -i '/android:description=/d' source/ElitOrderCollector_Android15/app/src/main/res/xml/accessibility_service_config.xml
+          ACCESSIBILITY_CONFIG="$(find source -name accessibility_service_config.xml -print -quit)"
+          if [ -n "$ACCESSIBILITY_CONFIG" ]; then
+            sed -i '/android:description=/d' "$ACCESSIBILITY_CONFIG"
+            echo "Updated: $ACCESSIBILITY_CONFIG"
+          else
+            echo "Accessibility config not present; skipping optional fix."
+          fi
 
       - name: Find project
         run: |
-          PROJECT_DIR=$(dirname "$(find source -name settings.gradle.kts -print -quit)")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          SETTINGS_FILE="$(find source -name settings.gradle.kts -o -name settings.gradle | head -n 1)"
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "Gradle settings file not found in source archive."
+            find source -maxdepth 4 -type f | head -n 100
+            exit 1
+          fi
+          PROJECT_DIR="$(dirname "$SETTINGS_FILE")"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Building project in $PROJECT_DIR"
 
       - name: Install Java
         uses: actions/setup-java@v4
@@ -47,3 +61,4 @@ jobs:
         with:
           name: ElitOrderCollector-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
