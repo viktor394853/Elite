@@ -43,7 +43,7 @@ jobs:
 
       - name: Build APK
         run: |
-          sed -i '/compileOptions {/a\        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17' "$PROJECT_DIR/app/build.gradle.kts"
+          sed -i '/^android {/a\    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }' "$PROJECT_DIR/app/build.gradle.kts"
           gradle -p "$PROJECT_DIR" assembleDebug
 
       - name: Save APK
