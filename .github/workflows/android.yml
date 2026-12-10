@@ -21,9 +21,10 @@ jobs:
 
       - name: Apply performance improvements
         run: |
-          cp tools/apply-performance-fix.py source/apply-performance-fix.py
-          python3 source/apply-performance-fix.py
-          rm source/apply-performance-fix.py
+          mkdir -p source/tools
+          cp tools/apply-performance-fix.py source/tools/apply-performance-fix.py
+          python3 source/tools/apply-performance-fix.py
+          rm -rf source/tools
 
       - name: Fix accessibility description
         run: |
