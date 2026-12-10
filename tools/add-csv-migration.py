@@ -34,10 +34,43 @@ activity_result = '''
         }
     }
 '''
+extra = '''
+    private fun handleIncomingCsv(incoming: Intent?) {
+        if (incoming?.action != Intent.ACTION_SEND) return
+        val csv = incoming.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() ?: return
+        if (!csv.trimStart().startsWith("first_seen,last_seen,source")) return
+        status.text = "Импортирую историю…"
+        orderLoader.execute {
+            val imported = try { db.importCsv(csv) } catch (_: Exception) { 0 }
+            mainHandler.post {
+                if (!isFinishing) {
+                    Toast.makeText(this, "Импортировано заказов: $imported", Toast.LENGTH_LONG).show()
+                    currentTab = OrdersTab.ARCHIVE
+                    visibleCount = 20
+                    showOrders()
+                }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingCsv(intent)
+    }
+'''
 if "override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?)" not in main:
     if on_destroy not in main:
         raise RuntimeError("onDestroy block not found in MainActivity")
-    main = main.replace(on_destroy, on_destroy + activity_result)
+    main = main.replace(on_destroy, on_destroy + activity_result + extra)
+main = main.replace('''        setContentView(root)
+        root.requestApplyInsets()
+        showHome()
+''','''        setContentView(root)
+        root.requestApplyInsets()
+        showHome()
+        handleIncomingCsv(intent)
+''')
 archive_nav = '''        if (tab == OrdersTab.ARCHIVE) {
             val exportButton = Button(this).apply {
                 text = "Экспорт CSV"
@@ -167,4 +200,8 @@ gradle = gradle.replace("versionCode = 17", "versionCode = 18").replace('version
 gradle_path.write_text(gradle, encoding="utf-8")
 
 manifest = manifest_path.read_text(encoding="utf-8").replace('android:label="Элит Сборщик заказов"', 'android:label="Элит Сборщик заказов 0.4.6"')
+launcher_filter = '                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n'
+share_filter = '                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n        <intent-filter>\n            <action android:name="android.intent.action.SEND" />\n            <category android:name="android.intent.category.DEFAULT" />\n            <data android:mimeType="text/*" />\n        </intent-filter>\n'
+if "android.intent.action.SEND" not in manifest:
+    manifest = manifest.replace(launcher_filter, share_filter)
 manifest_path.write_text(manifest, encoding="utf-8")
