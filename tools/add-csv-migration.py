@@ -196,7 +196,7 @@ if "@Synchronized fun importCsv(csv: String)" not in db:
 db_path.write_text(db, encoding="utf-8")
 
 gradle = gradle_path.read_text(encoding="utf-8")
-gradle = gradle.replace('applicationId = "ru.elitcollector.app"', 'applicationId = "ru.elitcollector.app.v047"')
+gradle = gradle.replace('applicationId = "ru.elitcollector.app"', 'applicationId = "ru.elitcollector.app.v046"')
 gradle = gradle.replace("versionCode = 17", "versionCode = 19").replace('versionName = "0.4.5"', 'versionName = "0.4.7"')
 gradle_path.write_text(gradle, encoding="utf-8")
 
