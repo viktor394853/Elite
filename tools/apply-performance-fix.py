@@ -8,7 +8,7 @@ gradle_path = root / "app/build.gradle.kts"
 main = main_path.read_text(encoding="utf-8")
 main = main.replace("import android.os.Bundle\n", "import android.os.Bundle\nimport android.os.Handler\nimport android.os.Looper\n")
 main = main.replace("import java.util.Calendar\n", "import java.util.Calendar\nimport java.util.concurrent.Executors\n")
-main = main.replace("    private var visibleCount = 50\n", "    private var visibleCount = 20\n    private val orderLoader = Executors.newSingleThreadExecutor()\n    private val mainHandler = Handler(Looper.getMainLooper())\n    @Volatile private var refreshGeneration = 0\n")
+main = main.replace("    private var visibleCount = 50\n", "    private var visibleCount = 20\n    private val orderLoader = Executors.newSingleThreadExecutor()\n    private val mainHandler = Handler(Looper.getMainLooper())\n    @Volatile private var refreshGeneration = 0\n    private val refreshDebounce = Runnable { loadOrdersNow() }\n")
 main = main.replace(
     "    private fun showHome() {\n        showingOrders = false\n",
     "    override fun onDestroy() {\n        refreshGeneration++\n        mainHandler.removeCallbacks(refreshDebounce)\n        orderLoader.shutdownNow()\n        super.onDestroy()\n    }\n\n    private fun showHome() {\n        showingOrders = false\n        refreshGeneration++\n"
