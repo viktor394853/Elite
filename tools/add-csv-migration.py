@@ -196,11 +196,11 @@ if "@Synchronized fun importCsv(csv: String)" not in db:
 db_path.write_text(db, encoding="utf-8")
 
 gradle = gradle_path.read_text(encoding="utf-8")
-gradle = gradle.replace('applicationId = "ru.elitcollector.app"', 'applicationId = "ru.elitcollector.app.v046"')
-gradle = gradle.replace("versionCode = 17", "versionCode = 18").replace('versionName = "0.4.5"', 'versionName = "0.4.6"')
+gradle = gradle.replace('applicationId = "ru.elitcollector.app"', 'applicationId = "ru.elitcollector.app.v047"')
+gradle = gradle.replace("versionCode = 17", "versionCode = 19").replace('versionName = "0.4.5"', 'versionName = "0.4.7"')
 gradle_path.write_text(gradle, encoding="utf-8")
 
-manifest = manifest_path.read_text(encoding="utf-8").replace('android:label="Элит Сборщик заказов"', 'android:label="Элит Сборщик заказов 0.4.6"')
+manifest = manifest_path.read_text(encoding="utf-8").replace('android:label="Элит Сборщик заказов"', 'android:label="Элит Сборщик заказов 0.4.7"')
 launcher_filter = '                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n'
 share_filter = '                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n        <intent-filter>\n            <action android:name="android.intent.action.SEND" />\n            <category android:name="android.intent.category.DEFAULT" />\n            <data android:mimeType="text/*" />\n        </intent-filter>\n'
 if "android.intent.action.SEND" not in manifest:
