@@ -88,18 +88,18 @@ jobs:
       - name: Save APK
         uses: actions/upload-artifact@v4
         with:
-          name: ElitOrderCollector-APK-0.4.6
+          name: ElitOrderCollector-APK-0.4.7
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
       - name: Package updated source
         run: |
           cd "$PROJECT_DIR"
-          zip -qr "$GITHUB_WORKSPACE/ElitOrderCollector_Android15_0.4.6_source.zip" . -x "./.gradle/*" "./.kotlin/*" "./app/build/*" "./build/*"
+          zip -qr "$GITHUB_WORKSPACE/ElitOrderCollector_Android15_0.4.7_source.zip" . -x "./.gradle/*" "./.kotlin/*" "./app/build/*" "./build/*"
 
       - name: Save updated source
         uses: actions/upload-artifact@v4
         with:
-          name: ElitOrderCollector-0.4.6-source
-          path: ElitOrderCollector_Android15_0.4.6_source.zip
+          name: ElitOrderCollector-0.4.7-source
+          path: ElitOrderCollector_Android15_0.4.7_source.zip
           if-no-files-found: error
