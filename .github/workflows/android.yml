@@ -19,6 +19,12 @@ jobs:
           test -f "$ARCHIVE"
           unzip -q "$ARCHIVE" -d source
 
+      - name: Apply performance improvements
+        run: |
+          cp tools/apply-performance-fix.py source/apply-performance-fix.py
+          python3 source/apply-performance-fix.py
+          rm source/apply-performance-fix.py
+
       - name: Fix accessibility description
         run: |
           ACCESSIBILITY_CONFIG="$(find source -name accessibility_service_config.xml -print -quit)"
@@ -80,5 +86,17 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ElitOrderCollector-APK
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          path: \${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Package updated source
+        run: |
+          cd "$PROJECT_DIR"
+          zip -qr "$GITHUB_WORKSPACE/ElitOrderCollector_Android15_0.4.5_source.zip" .
+
+      - name: Save updated source
+        uses: actions/upload-artifact@v4
+        with:
+          name: ElitOrderCollector-0.4.5-source
+          path: ElitOrderCollector_Android15_0.4.5_source.zip
           if-no-files-found: error
