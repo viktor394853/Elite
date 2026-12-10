@@ -10,6 +10,7 @@ main = main_path.read_text(encoding="utf-8")
 main = main.replace("import android.widget.TextView\n", "import android.widget.TextView\nimport android.widget.Toast\n")
 on_destroy = '''    override fun onDestroy() {
         refreshGeneration++
+        mainHandler.removeCallbacks(refreshDebounce)
         orderLoader.shutdownNow()
         super.onDestroy()
     }
