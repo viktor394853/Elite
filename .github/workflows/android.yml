@@ -23,7 +23,9 @@ jobs:
         run: |
           mkdir -p source/tools
           cp tools/apply-performance-fix.py source/tools/apply-performance-fix.py
+          cp tools/add-csv-migration.py source/tools/add-csv-migration.py
           python3 source/tools/apply-performance-fix.py
+          python3 source/tools/add-csv-migration.py
           rm -rf source/tools
 
       - name: Fix accessibility description
@@ -86,18 +88,18 @@ jobs:
       - name: Save APK
         uses: actions/upload-artifact@v4
         with:
-          name: ElitOrderCollector-APK
-          path: \${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          name: ElitOrderCollector-APK-0.4.6
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
       - name: Package updated source
         run: |
           cd "$PROJECT_DIR"
-          zip -qr "$GITHUB_WORKSPACE/ElitOrderCollector_Android15_0.4.5_source.zip" .
+          zip -qr "$GITHUB_WORKSPACE/ElitOrderCollector_Android15_0.4.6_source.zip" .
 
       - name: Save updated source
         uses: actions/upload-artifact@v4
         with:
-          name: ElitOrderCollector-0.4.5-source
-          path: ElitOrderCollector_Android15_0.4.5_source.zip
+          name: ElitOrderCollector-0.4.6-source
+          path: ElitOrderCollector_Android15_0.4.6_source.zip
           if-no-files-found: error
