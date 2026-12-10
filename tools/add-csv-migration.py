@@ -197,9 +197,9 @@ db_path.write_text(db, encoding="utf-8")
 
 gradle = gradle_path.read_text(encoding="utf-8")
 import re
-gradle = re.sub(r'applicationId\\s*=\\s*"[^"]+"', 'applicationId = "ru.elitcollector.app.v046"', gradle)
-gradle = re.sub(r"versionCode\\s*=\\s*\\d+", "versionCode = 20", gradle)
-gradle = re.sub(r'versionName\\s*=\\s*"[^"]+"', 'versionName = "0.4.8"', gradle)
+gradle = re.sub(r'applicationId\s*=\s*"[^"]+"', 'applicationId = "ru.elitcollector.app.v048"', gradle)
+gradle = re.sub(r"versionCode\s*=\s*\d+", "versionCode = 20", gradle)
+gradle = re.sub(r'versionName\s*=\s*"[^"]+"', 'versionName = "0.4.9"', gradle)
 gradle_path.write_text(gradle, encoding="utf-8")
 
 manifest = manifest_path.read_text(encoding="utf-8").replace('android:label="Элит Сборщик заказов"', 'android:label="Элит Сборщик заказов 0.4.7"')
